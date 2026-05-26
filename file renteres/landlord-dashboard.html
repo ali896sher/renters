@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landlord Dashboard — Renters</title>
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ── DASHBOARD LAYOUT ── */
+body { background: #f1f5f9; min-width: 1024px; }
+
+.dash-wrapper { display: flex; min-height: 100vh; padding-top: var(--nav-h); }
+
+/* SIDEBAR */
+.dash-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: #0f172a;
+  min-height: calc(100vh - var(--nav-h));
+  position: sticky;
+  top: var(--nav-h);
+  height: calc(100vh - var(--nav-h));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-owner {
+  padding: 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.owner-av {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), #6366f1);
+  color: white;
+  font-size: 16px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.owner-info strong { font-size: 14px; font-weight: 700; color: white; display: block; }
+.owner-info span { font-size: 11px; color: rgba(255,255,255,0.4); }
+.kyc-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(34,197,94,0.15);
+  border: 1px solid rgba(34,197,94,0.3);
+  color: #4ade80;
+  font-size: 9px; font-weight: 700;
+  padding: 2px 7px; border-radius: 20px;
+  margin-top: 4px;
+}
+
+.sidebar-nav { padding: 16px 12px; flex: 1; }
+.sidebar-nav label {
+  font-size: 9px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: rgba(255,255,255,0.25);
+  padding: 0 8px; margin-bottom: 6px; display: block;
+}
+.snav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 9px;
+  font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.55);
+  cursor: pointer; transition: .2s; margin-bottom: 2px;
+  border: none; background: transparent; width: 100%; text-align: left;
+}
+.snav-item i { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+.snav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
+.snav-item.active { background: rgba(59,110,248,0.2); color: white; }
+.snav-item.active i { color: var(--primary); }
+.snav-badge {
+  margin-left: auto;
+  background: var(--primary);
+  color: white;
+  font-size: 9px; font-weight: 700;
+  padding: 2px 7px; border-radius: 20px;
+}
+
+.sidebar-logout {
+  padding: 16px 12px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+}
+.btn-logout {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 9px;
+  font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.4);
+  cursor: pointer; transition: .2s; width: 100%;
+  background: transparent; border: none;
+}
+.btn-logout:hover { background: rgba(239,68,68,0.1); color: #f87171; }
+
+/* MAIN CONTENT */
+.dash-main { flex: 1; overflow: hidden; }
+
+/* PANELS */
+.dash-panel { display: none; flex-direction: column; }
+.dash-panel.active { display: flex; }
+
+/* PANEL HEADER */
+.panel-header {
+  background: white;
+  padding: 24px 32px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.panel-header h1 {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 800; letter-spacing: -0.5px;
+}
+.panel-header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+/* ── OVERVIEW ── */
+.overview-body { padding: 28px 32px; }
+
+.stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; margin-bottom: 28px; }
+.stat-card {
+  background: white; border-radius: var(--radius);
+  border: 1px solid var(--border); padding: 22px 24px;
+  display: flex; align-items: center; gap: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  transition: .2s;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.stat-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.si-blue { background: var(--primary-light); }
+.si-green { background: #dcfce7; }
+.si-orange { background: #fff7ed; }
+.si-purple { background: #f3e8ff; }
+.stat-info strong { font-family: var(--font-display); font-size: 24px; font-weight: 800; display: block; letter-spacing: -1px; }
+.stat-info span { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+
+.overview-grid { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+
+.recent-listings-card, .quick-actions-card {
+  background: white; border-radius: var(--radius);
+  border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.card-header {
+  padding: 18px 22px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-header h3 { font-family: var(--font-display); font-size: 15px; font-weight: 700; }
+.card-header a { font-size: 12px; color: var(--primary); font-weight: 600; }
+
+.prop-list-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 22px; border-bottom: 1px solid var(--bg-subtle);
+  transition: .2s;
+}
+.prop-list-item:hover { background: var(--bg-subtle); }
+.prop-list-item:last-child { border-bottom: none; }
+.pli-img {
+  width: 64px; height: 48px; border-radius: 8px;
+  object-fit: cover; flex-shrink: 0;
+}
+.pli-info { flex: 1; }
+.pli-info strong { font-size: 13px; font-weight: 700; display: block; }
+.pli-info span { font-size: 11px; color: var(--text-muted); }
+.pli-status {
+  font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+}
+.status-active { background: #dcfce7; color: #16a34a; }
+.status-pending { background: #fef9c3; color: #a16207; }
+.status-inactive { background: #f1f5f9; color: var(--text-muted); }
+.pli-price { font-family: var(--font-display); font-size: 13px; font-weight: 700; color: var(--primary); white-space: nowrap; }
+
+.quick-actions-card .card-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.qa-btn {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px; border-radius: 10px;
+  background: var(--bg-subtle); border: 1.5px solid var(--border);
+  font-size: 13px; font-weight: 600; color: var(--text-primary);
+  cursor: pointer; transition: .2s; text-align: left; width: 100%;
+}
+.qa-btn i { font-size: 16px; color: var(--primary); width: 20px; }
+.qa-btn:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+.qa-btn.primary-btn { background: var(--primary); color: white; border-color: var(--primary); }
+.qa-btn.primary-btn i { color: white; }
+.qa-btn.primary-btn:hover { background: var(--primary-dark); }
+
+/* ── MY PROPERTIES ── */
+.props-body { padding: 28px 32px; }
+
+.props-toolbar {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 22px;
+}
+.props-search {
+  display: flex; align-items: center; gap: 8px;
+  background: white; border: 1.5px solid var(--border);
+  border-radius: 9px; padding: 0 14px; height: 40px; flex: 1;
+}
+.props-search input { flex: 1; border: none; outline: none; font-size: 13px; font-family: var(--font-body); }
+.props-search i { color: var(--text-muted); font-size: 13px; }
+.filter-select {
+  height: 40px; padding: 0 14px;
+  border: 1.5px solid var(--border); border-radius: 9px;
+  font-size: 13px; font-family: var(--font-body); color: var(--text-primary);
+  background: white; outline: none; cursor: pointer;
+}
+
+.props-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+
+.prop-card {
+  background: white; border-radius: var(--radius);
+  border: 1px solid var(--border); overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: .3s;
+}
+.prop-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+
+.prop-img-wrap { position: relative; height: 180px; overflow: hidden; }
+.prop-img {
+  width: 100%; height: 180px; object-fit: cover;
+  display: block; transition: transform .4s;
+}
+.prop-card:hover .prop-img { transform: scale(1.05); }
+.prop-status-badge {
+  position: absolute; top: 10px; left: 10px;
+  font-size: 10px; font-weight: 700;
+  padding: 3px 9px; border-radius: 20px;
+}
+.prop-actions-overlay {
+  position: absolute; top: 10px; right: 10px;
+  display: flex; gap: 6px;
+}
+.prop-act-btn {
+  width: 30px; height: 30px;
+  background: rgba(255,255,255,0.92);
+  border-radius: 50%; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: var(--text-secondary); transition: .2s;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+}
+.prop-act-btn:hover { background: white; }
+.prop-act-btn.del:hover { color: #ef4444; }
+.prop-act-btn.edit:hover { color: var(--primary); }
+
+.prop-body { padding: 16px 18px; }
+.prop-body h3 { font-family: var(--font-display); font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+.prop-loc { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; display: flex; align-items: center; gap: 4px; }
+.prop-meta { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.prop-meta span { font-size: 10px; background: var(--bg-subtle); color: var(--text-secondary); padding: 3px 8px; border-radius: 6px; font-weight: 500; }
+.prop-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 12px; }
+.prop-price { font-family: var(--font-display); font-size: 17px; font-weight: 800; color: var(--primary); }
+.prop-price small { font-size: 10px; font-weight: 400; color: var(--text-muted); }
+.prop-inquiries {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; color: var(--text-muted); font-weight: 500;
+}
+.prop-inquiries .count { color: var(--primary); font-weight: 700; font-size: 13px; }
+
+/* ── ADD PROPERTY FORM ── */
+.add-prop-body { padding: 28px 32px; overflow-y: auto; }
+
+.form-sections { display: flex; flex-direction: column; gap: 24px; }
+
+.form-section {
+  background: white; border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.form-section-header {
+  padding: 18px 24px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.form-section-header .section-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--primary); color: white;
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.form-section-header h3 { font-family: var(--font-display); font-size: 15px; font-weight: 700; }
+.form-section-header p { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+.form-section-body { padding: 24px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.form-grid.cols-3 { grid-template-columns: repeat(3,1fr); }
+.form-grid.cols-1 { grid-template-columns: 1fr; }
+.form-full { grid-column: 1 / -1; }
+
+.form-field { display: flex; flex-direction: column; gap: 6px; }
+.form-field label {
+  font-size: 12px; font-weight: 600; color: var(--text-primary);
+  display: flex; align-items: center; gap: 5px;
+}
+.field-required { color: #ef4444; }
+
+.form-input, .form-select, .form-textarea {
+  height: 44px; padding: 0 14px;
+  border: 1.5px solid var(--border); border-radius: 9px;
+  font-size: 13px; color: var(--text-primary);
+  font-family: var(--font-body); outline: none;
+  background: var(--bg-subtle); transition: .2s; width: 100%;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--primary);
+  background: white;
+  box-shadow: 0 0 0 3px rgba(59,110,248,0.1);
+}
+.form-textarea {
+  height: auto; padding: 12px 14px;
+  resize: vertical; min-height: 100px; line-height: 1.6;
+}
+.form-select { cursor: pointer; }
+
+.input-prefix {
+  display: flex; align-items: center;
+  border: 1.5px solid var(--border); border-radius: 9px;
+  background: var(--bg-subtle); overflow: hidden; transition: .2s;
+}
+.input-prefix:focus-within { border-color: var(--primary); background: white; box-shadow: 0 0 0 3px rgba(59,110,248,0.1); }
+.prefix-label {
+  padding: 0 12px; font-size: 13px; font-weight: 600;
+  color: var(--text-muted); background: var(--border);
+  height: 44px; display: flex; align-items: center; flex-shrink: 0;
+  border-right: 1.5px solid var(--border);
+}
+.input-prefix input { flex: 1; border: none; outline: none; background: transparent; padding: 0 12px; font-size: 13px; height: 44px; font-family: var(--font-body); }
+
+/* AMENITIES CHECKBOXES */
+.amenities-grid {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 10px;
+}
+.amen-check {
+  display: flex; align-items: center; gap: 9px;
+  padding: 10px 13px; border-radius: 9px;
+  border: 1.5px solid var(--border); cursor: pointer;
+  transition: .2s; font-size: 13px; color: var(--text-secondary);
+  font-weight: 500;
+}
+.amen-check input { display: none; }
+.amen-check:hover { border-color: var(--primary); color: var(--primary); }
+.amen-check.checked { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+.amen-icon { font-size: 16px; }
+
+/* PHOTO UPLOAD */
+.photo-upload-area {
+  border: 2px dashed var(--border); border-radius: var(--radius);
+  padding: 40px 24px; text-align: center; cursor: pointer;
+  transition: .2s; background: var(--bg-subtle); margin-bottom: 16px;
+  position: relative;
+}
+.photo-upload-area:hover { border-color: var(--primary); background: var(--primary-light); }
+.photo-upload-area.dragover { border-color: var(--primary); background: var(--primary-light); }
+.upload-icon { font-size: 48px; margin-bottom: 14px; }
+.upload-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.upload-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+.upload-input { display: none; }
+.btn-upload {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 20px; background: var(--primary); color: white;
+  border-radius: 9px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; transition: .2s;
+}
+.btn-upload:hover { background: var(--primary-dark); }
+.upload-note { font-size: 11px; color: var(--text-muted); margin-top: 10px; }
+
+/* PHOTO PREVIEWS */
+.photo-previews { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+.preview-item {
+  position: relative; border-radius: 10px; overflow: hidden;
+  aspect-ratio: 4/3; border: 1px solid var(--border);
+}
+.preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.preview-label {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(0,0,0,0.6); color: white;
+  font-size: 9px; font-weight: 700; padding: 4px 8px;
+  text-align: center; letter-spacing: 0.5px;
+}
+.preview-del {
+  position: absolute; top: 6px; right: 6px;
+  width: 24px; height: 24px; background: rgba(239,68,68,0.9);
+  border-radius: 50%; border: none; color: white; font-size: 10px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; transition: .2s;
+}
+.preview-del:hover { background: #dc2626; }
+.photo-add-more {
+  aspect-ratio: 4/3; border: 2px dashed var(--border);
+  border-radius: 10px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; cursor: pointer;
+  transition: .2s; color: var(--text-muted); font-size: 12px; gap: 6px;
+}
+.photo-add-more i { font-size: 22px; }
+.photo-add-more:hover { border-color: var(--primary); color: var(--primary); }
+
+/* FORM SUBMIT BAR */
+.form-submit-bar {
+  background: white; border-top: 1px solid var(--border);
+  padding: 18px 32px; display: flex; align-items: center; gap: 14px;
+  justify-content: flex-end; position: sticky; bottom: 0; z-index: 10;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+}
+.btn-save-draft {
+  padding: 11px 24px; border: 1.5px solid var(--border);
+  border-radius: 10px; font-size: 14px; font-weight: 600;
+  color: var(--text-secondary); background: white; transition: .2s;
+}
+.btn-save-draft:hover { border-color: var(--primary); color: var(--primary); }
+.btn-publish {
+  padding: 11px 28px; background: var(--primary); color: white;
+  border-radius: 10px; font-size: 14px; font-weight: 700;
+  display: flex; align-items: center; gap: 9px;
+  box-shadow: 0 4px 14px rgba(59,110,248,0.35); transition: .2s;
+}
+.btn-publish:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(59,110,248,0.4); }
+
+/* ── INQUIRIES ── */
+.inquiries-body { padding: 28px 32px; }
+.inquiry-card {
+  background: white; border-radius: var(--radius);
+  border: 1px solid var(--border); margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04); overflow: hidden;
+  transition: .2s;
+}
+.inquiry-card:hover { box-shadow: var(--shadow); }
+.inquiry-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 20px; border-bottom: 1px solid var(--bg-subtle);
+}
+.inq-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), #6366f1);
+  color: white; font-size: 14px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.inq-info { flex: 1; }
+.inq-info strong { font-size: 14px; font-weight: 700; display: block; }
+.inq-info span { font-size: 11px; color: var(--text-muted); }
+.inq-prop {
+  font-size: 12px; color: var(--text-secondary);
+  background: var(--bg-subtle); padding: 5px 12px; border-radius: 20px;
+}
+.inq-time { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+.inquiry-body {
+  padding: 14px 20px; display: flex; align-items: center; gap: 14px;
+}
+.inq-msg { flex: 1; font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+.inq-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.btn-wa-small {
+  padding: 7px 14px; background: #25d366; color: white;
+  border-radius: 8px; font-size: 12px; font-weight: 600;
+  display: flex; align-items: center; gap: 6px; border: none; cursor: pointer; transition: .2s;
+}
+.btn-wa-small:hover { background: #1da855; }
+.btn-call-small {
+  padding: 7px 14px; background: var(--primary); color: white;
+  border-radius: 8px; font-size: 12px; font-weight: 600;
+  display: flex; align-items: center; gap: 6px; border: none; cursor: pointer; transition: .2s;
+}
+.btn-call-small:hover { background: var(--primary-dark); }
+
+/* ── PROFILE ── */
+.profile-body { padding: 28px 32px; }
+.profile-grid { display: grid; grid-template-columns: 300px 1fr; gap: 24px; }
+.profile-card {
+  background: white; border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.profile-card-inner { padding: 28px 24px; text-align: center; }
+.prof-avatar {
+  width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 14px;
+  background: linear-gradient(135deg, var(--primary), #6366f1);
+  color: white; font-size: 28px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(59,110,248,0.35);
+}
+.prof-name { font-family: var(--font-display); font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+.prof-role { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+.prof-kyc {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #dcfce7; color: #16a34a;
+  font-size: 11px; font-weight: 700;
+  padding: 5px 14px; border-radius: 20px; margin-bottom: 20px;
+}
+.prof-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;
+}
+.ps-item { background: var(--bg-subtle); border-radius: 10px; padding: 12px; text-align: center; }
+.ps-item strong { font-family: var(--font-display); font-size: 20px; font-weight: 800; color: var(--primary); display: block; }
+.ps-item span { font-size: 10px; color: var(--text-muted); }
+.btn-edit-prof {
+  width: 100%; padding: 10px; border: 1.5px solid var(--border);
+  border-radius: 9px; font-size: 13px; font-weight: 600;
+  color: var(--text-secondary); background: white; transition: .2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-edit-prof:hover { border-color: var(--primary); color: var(--primary); }
+
+.profile-form-card {
+  background: white; border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.pfc-header {
+  padding: 18px 24px; border-bottom: 1px solid var(--border);
+  font-family: var(--font-display); font-size: 15px; font-weight: 700;
+}
+.pfc-body { padding: 24px; }
+
+/* ── SUCCESS MODAL ── */
+.success-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(4px); z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+}
+.success-overlay.hidden { display: none; }
+.success-box {
+  background: white; border-radius: 20px; padding: 48px 40px;
+  text-align: center; max-width: 440px; width: 100%;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.25);
+  animation: slideUp .3s ease;
+}
+.success-icon { font-size: 64px; margin-bottom: 20px; }
+.success-box h2 { font-family: var(--font-display); font-size: 26px; font-weight: 800; margin-bottom: 10px; }
+.success-box p { font-size: 14px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 28px; }
+.success-actions { display: flex; gap: 12px; justify-content: center; }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center; padding: 80px 40px;
+  background: white; border-radius: var(--radius);
+  border: 2px dashed var(--border);
+}
+.empty-icon { font-size: 60px; margin-bottom: 18px; }
+.empty-state h3 { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.empty-state p { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-logo"><span>🏠</span><span>Renters</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="search.html">All Listings</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="user-chip" style="display:flex;align-items:center;gap:10px;background:var(--primary-light);border-radius:100px;padding:6px 14px;border:1px solid var(--border)">
+        <div style="width:30px;height:30px;border-radius:50%;background:var(--owner-primary);color:white;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">RG</div>
+        <span style="font-size:13px;font-weight:600;color:var(--owner-primary)">Ramesh Gupta</span>
+      </div>
+      <a href="owner-login.html" class="btn-ghost">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="dash-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="dash-sidebar">
+    <div class="sidebar-owner">
+      <div class="owner-av">RG</div>
+      <div class="owner-info">
+        <strong>Ramesh Gupta</strong>
+        <span>Property Owner</span>
+        <div class="kyc-chip"><i class="fas fa-shield-check"></i> KYC Verified</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <label>Main Menu</label>
+      <button class="snav-item active" onclick="showPanel('overview')">
+        <i class="fas fa-chart-pie"></i> Overview
+      </button>
+      <button class="snav-item" onclick="showPanel('properties')">
+        <i class="fas fa-building"></i> My Properties
+        <span class="snav-badge">3</span>
+      </button>
+      <button class="snav-item" onclick="showPanel('add-property')">
+        <i class="fas fa-plus-circle"></i> Add Property
+      </button>
+      <button class="snav-item" onclick="showPanel('inquiries')">
+        <i class="fas fa-comments"></i> Inquiries
+        <span class="snav-badge" style="background:#ef4444">5</span>
+      </button>
+
+      <label style="margin-top:16px">Account</label>
+      <button class="snav-item" onclick="showPanel('profile')">
+        <i class="fas fa-user-circle"></i> My Profile
+      </button>
+      <button class="snav-item" onclick="showToast('Settings coming soon!','info')">
+        <i class="fas fa-cog"></i> Settings
+      </button>
+    </nav>
+
+    <div class="sidebar-logout">
+      <button class="btn-logout" onclick="window.location.href='owner-login.html'">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dash-main">
+
+    <!-- ══ OVERVIEW PANEL ══ -->
+    <div class="dash-panel active" id="panel-overview">
+      <div class="panel-header">
+        <div>
+          <h1>👋 Welcome back, Ramesh!</h1>
+          <p>Here's what's happening with your properties today.</p>
+        </div>
+        <button class="btn-publish" onclick="showPanel('add-property')">
+          <i class="fas fa-plus"></i> Add New Property
+        </button>
+      </div>
+      <div class="overview-body">
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon si-blue">🏠</div>
+            <div class="stat-info"><strong>3</strong><span>Properties Listed</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon si-green">👥</div>
+            <div class="stat-info"><strong>5</strong><span>New Inquiries</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon si-orange">👁</div>
+            <div class="stat-info"><strong>248</strong><span>Profile Views</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon si-purple">💰</div>
+            <div class="stat-info"><strong>₹22,500</strong><span>Monthly Earnings</span></div>
+          </div>
+        </div>
+
+        <div class="overview-grid">
+          <div class="recent-listings-card">
+            <div class="card-header">
+              <h3>Recent Properties</h3>
+              <a href="#" onclick="showPanel('properties')">View all →</a>
+            </div>
+            <div class="prop-list-item">
+              <img src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=120&h=80&fit=crop" class="pli-img" alt="PG">
+              <div class="pli-info"><strong>Furnished PG for Boys</strong><span>Gomti Nagar, Lucknow</span></div>
+              <span class="pli-status status-active">Active</span>
+              <span class="pli-price">₹7,500/mo</span>
+            </div>
+            <div class="prop-list-item">
+              <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=120&h=80&fit=crop" class="pli-img" alt="Studio">
+              <div class="pli-info"><strong>Studio Apartment</strong><span>Aliganj, Lucknow</span></div>
+              <span class="pli-status status-active">Active</span>
+              <span class="pli-price">₹11,000/mo</span>
+            </div>
+            <div class="prop-list-item">
+              <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=120&h=80&fit=crop" class="pli-img" alt="PG">
+              <div class="pli-info"><strong>Budget PG Room</strong><span>Aminabad, Lucknow</span></div>
+              <span class="pli-status status-pending">Pending Review</span>
+              <span class="pli-price">₹4,500/mo</span>
+            </div>
+          </div>
+
+          <div class="quick-actions-card">
+            <div class="card-header"><h3>Quick Actions</h3></div>
+            <div class="card-body">
+              <button class="qa-btn primary-btn" onclick="showPanel('add-property')">
+                <i class="fas fa-plus-circle"></i> Add New Property
+              </button>
+              <button class="qa-btn" onclick="showPanel('inquiries')">
+                <i class="fas fa-comments"></i> View Inquiries (5 new)
+              </button>
+              <button class="qa-btn" onclick="showPanel('properties')">
+                <i class="fas fa-edit"></i> Edit My Listings
+              </button>
+              <button class="qa-btn" onclick="showPanel('profile')">
+                <i class="fas fa-id-card"></i> Update KYC Profile
+              </button>
+              <button class="qa-btn" onclick="showToast('Analytics coming soon!','info')">
+                <i class="fas fa-chart-bar"></i> View Analytics
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MY PROPERTIES PANEL ══ -->
+    <div class="dash-panel" id="panel-properties">
+      <div class="panel-header">
+        <div>
+          <h1>My Properties</h1>
+          <p>Manage all your listed properties</p>
+        </div>
+        <button class="btn-publish" onclick="showPanel('add-property')">
+          <i class="fas fa-plus"></i> Add Property
+        </button>
+      </div>
+      <div class="props-body">
+        <div class="props-toolbar">
+          <div class="props-search">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search your properties...">
+          </div>
+          <select class="filter-select">
+            <option>All Status</option>
+            <option>Active</option>
+            <option>Pending</option>
+            <option>Inactive</option>
+          </select>
+          <select class="filter-select">
+            <option>All Types</option>
+            <option>PG</option>
+            <option>Hostel</option>
+            <option>Studio</option>
+          </select>
+        </div>
+
+        <div class="props-grid">
+          <!-- CARD 1 -->
+          <div class="prop-card">
+            <div class="prop-img-wrap">
+              <img src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=400&h=240&fit=crop" class="prop-img" alt="PG">
+              <span class="prop-status-badge status-active">● Active</span>
+              <div class="prop-actions-overlay">
+                <button class="prop-act-btn edit" onclick="showPanel('add-property');showToast('Edit mode — property loaded','info')" title="Edit"><i class="fas fa-edit"></i></button>
+                <button class="prop-act-btn del" onclick="showToast('Property deleted','error')" title="Delete"><i class="fas fa-trash"></i></button>
+              </div>
+            </div>
+            <div class="prop-body">
+              <h3>Furnished PG for Boys</h3>
+              <div class="prop-loc"><i class="fas fa-map-marker-alt"></i> Gomti Nagar, Lucknow</div>
+              <div class="prop-meta">
+                <span>🏠 PG</span><span>👦 Boys</span><span>📶 WiFi</span><span>🍽 Meals</span><span>❄️ AC</span>
+              </div>
+              <div class="prop-footer">
+                <span class="prop-price">₹7,500<small>/mo</small></span>
+                <span class="prop-inquiries"><i class="fas fa-comments"></i><span class="count">3</span>&nbsp;inquiries</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 2 -->
+          <div class="prop-card">
+            <div class="prop-img-wrap">
+              <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=400&h=240&fit=crop" class="prop-img" alt="Studio">
+              <span class="prop-status-badge status-active">● Active</span>
+              <div class="prop-actions-overlay">
+                <button class="prop-act-btn edit" onclick="showPanel('add-property');showToast('Edit mode — property loaded','info')" title="Edit"><i class="fas fa-edit"></i></button>
+                <button class="prop-act-btn del" onclick="showToast('Property deleted','error')" title="Delete"><i class="fas fa-trash"></i></button>
+              </div>
+            </div>
+            <div class="prop-body">
+              <h3>Modern Studio Apartment</h3>
+              <div class="prop-loc"><i class="fas fa-map-marker-alt"></i> Aliganj, Lucknow</div>
+              <div class="prop-meta">
+                <span>🛋 Studio</span><span>🏠 All</span><span>📶 WiFi</span><span>⚡ Backup</span>
+              </div>
+              <div class="prop-footer">
+                <span class="prop-price">₹11,000<small>/mo</small></span>
+                <span class="prop-inquiries"><i class="fas fa-comments"></i><span class="count">1</span>&nbsp;inquiry</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 3 -->
+          <div class="prop-card">
+            <div class="prop-img-wrap">
+              <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400&h=240&fit=crop" class="prop-img" alt="Budget PG">
+              <span class="prop-status-badge status-pending">⏳ Pending</span>
+              <div class="prop-actions-overlay">
+                <button class="prop-act-btn edit" onclick="showPanel('add-property');showToast('Edit mode — property loaded','info')" title="Edit"><i class="fas fa-edit"></i></button>
+                <button class="prop-act-btn del" onclick="showToast('Property deleted','error')" title="Delete"><i class="fas fa-trash"></i></button>
+              </div>
+            </div>
+            <div class="prop-body">
+              <h3>Budget PG Room</h3>
+              <div class="prop-loc"><i class="fas fa-map-marker-alt"></i> Aminabad, Lucknow</div>
+              <div class="prop-meta">
+                <span>🏠 PG</span><span>👦 Boys</span><span>📶 WiFi</span>
+              </div>
+              <div class="prop-footer">
+                <span class="prop-price">₹4,500<small>/mo</small></span>
+                <span class="prop-inquiries"><i class="fas fa-comments"></i><span class="count">1</span>&nbsp;inquiry</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ADD NEW CARD -->
+          <div class="prop-card" style="border:2px dashed var(--border);cursor:pointer;background:var(--bg-subtle);display:flex;align-items:center;justify-content:center;min-height:280px" onclick="showPanel('add-property')">
+            <div style="text-align:center;padding:32px">
+              <div style="font-size:48px;margin-bottom:14px">➕</div>
+              <div style="font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:6px">Add New Property</div>
+              <div style="font-size:13px;color:var(--text-muted)">Click to list another property</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ADD PROPERTY PANEL ══ -->
+    <div class="dash-panel" id="panel-add-property">
+      <div class="panel-header">
+        <div>
+          <h1>Add New Property</h1>
+          <p>Fill in the details to list your property on Renters</p>
+        </div>
+      </div>
+
+      <div class="add-prop-body">
+        <form id="add-prop-form" onsubmit="submitProperty(event)">
+          <div class="form-sections">
+
+            <!-- SECTION 1: BASIC INFO -->
+            <div class="form-section">
+              <div class="form-section-header">
+                <div class="section-num">1</div>
+                <div>
+                  <h3>Basic Information</h3>
+                  <p>Property name, type, location</p>
+                </div>
+              </div>
+              <div class="form-section-body">
+                <div class="form-grid">
+                  <div class="form-field form-full">
+                    <label>Property Title <span class="field-required">*</span></label>
+                    <input type="text" class="form-input" placeholder="e.g. Furnished PG for Boys near BBAU" required>
+                  </div>
+                  <div class="form-field">
+                    <label>Property Type <span class="field-required">*</span></label>
+                    <select class="form-select" required>
+                      <option value="">Select type</option>
+                      <option>PG / Paying Guest</option>
+                      <option>Hostel</option>
+                      <option>Studio / Flat</option>
+                      <option>Shared Room</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label>For Gender <span class="field-required">*</span></label>
+                    <select class="form-select" required>
+                      <option value="">Select gender</option>
+                      <option>Boys Only</option>
+                      <option>Girls Only</option>
+                      <option>All Genders</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label>City <span class="field-required">*</span></label>
+                    <select class="form-select" required>
+                      <option>Lucknow</option>
+                      <option>Prayagraj</option>
+                      <option>Kanpur</option>
+                      <option>Varanasi</option>
+                      <option>Agra</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label>Area / Locality <span class="field-required">*</span></label>
+                    <input type="text" class="form-input" placeholder="e.g. Gomti Nagar, Hazratganj" required>
+                  </div>
+                  <div class="form-field form-full">
+                    <label>Full Address <span class="field-required">*</span></label>
+                    <input type="text" class="form-input" placeholder="House/Flat No., Street, Landmark" required>
+                  </div>
+                  <div class="form-field form-full">
+                    <label>Nearby Colleges (select all that apply)</label>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+                      <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">🎓</span> BBAU</label>
+                      <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">🎓</span> AKTU/UPTU</label>
+                      <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">🎓</span> Lucknow University</label>
+                      <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">🎓</span> Amity University</label>
+                      <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">🎓</span> Other</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 2: PRICING -->
+            <div class="form-section">
+              <div class="form-section-header">
+                <div class="section-num">2</div>
+                <div>
+                  <h3>Pricing & Availability</h3>
+                  <p>Set rent, deposit, and availability date</p>
+                </div>
+              </div>
+              <div class="form-section-body">
+                <div class="form-grid cols-3">
+                  <div class="form-field">
+                    <label>Monthly Rent <span class="field-required">*</span></label>
+                    <div class="input-prefix">
+                      <span class="prefix-label">₹</span>
+                      <input type="number" placeholder="7500" min="1000" required>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label>Security Deposit <span class="field-required">*</span></label>
+                    <div class="input-prefix">
+                      <span class="prefix-label">₹</span>
+                      <input type="number" placeholder="15000" min="0" required>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label>Available From <span class="field-required">*</span></label>
+                    <input type="date" class="form-input" required>
+                  </div>
+                  <div class="form-field">
+                    <label>Room Sharing</label>
+                    <select class="form-select">
+                      <option>Single (Private)</option>
+                      <option>Double Sharing</option>
+                      <option>Triple Sharing</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label>Notice Period</label>
+                    <select class="form-select">
+                      <option>1 Month</option>
+                      <option>2 Months</option>
+                      <option>No notice required</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label>Total Rooms Available</label>
+                    <input type="number" class="form-input" placeholder="1" min="1" value="1">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 3: PHOTOS -->
+            <div class="form-section">
+              <div class="form-section-header">
+                <div class="section-num">3</div>
+                <div>
+                  <h3>Property Photos <span class="field-required">*</span></h3>
+                  <p>Upload clear photos to attract more students</p>
+                </div>
+              </div>
+              <div class="form-section-body">
+                <div class="photo-upload-area" id="upload-area"
+                     ondragover="event.preventDefault();this.classList.add('dragover')"
+                     ondragleave="this.classList.remove('dragover')"
+                     ondrop="handleDrop(event)"
+                     onclick="document.getElementById('photo-input').click()">
+                  <div class="upload-icon">📸</div>
+                  <div class="upload-title">Upload Room Photos</div>
+                  <div class="upload-sub">Drag & drop your photos here, or click to browse</div>
+                  <button type="button" class="btn-upload" onclick="event.stopPropagation();document.getElementById('photo-input').click()">
+                    <i class="fas fa-cloud-upload-alt"></i> Choose Photos
+                  </button>
+                  <div class="upload-note">Supported: JPG, PNG, WEBP &nbsp;•&nbsp; Max 5MB per photo &nbsp;•&nbsp; Minimum 1 photo required</div>
+                </div>
+                <input type="file" id="photo-input" class="upload-input" multiple accept="image/*" onchange="handlePhotoUpload(this.files)">
+
+                <div class="photo-previews" id="photo-previews" style="display:none">
+                  <!-- previews added by JS -->
+                </div>
+
+                <div style="background:var(--primary-light);border:1px solid rgba(59,110,248,0.2);border-radius:10px;padding:12px 16px;margin-top:14px;font-size:12px;color:var(--primary)">
+                  <i class="fas fa-lightbulb" style="margin-right:6px"></i>
+                  <strong>Pro tip:</strong> Properties with 4+ photos get 3x more inquiries. Add photos of room, bathroom, common area, and building exterior.
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 4: AMENITIES -->
+            <div class="form-section">
+              <div class="form-section-header">
+                <div class="section-num">4</div>
+                <div>
+                  <h3>Amenities & Features</h3>
+                  <p>Select all amenities available at your property</p>
+                </div>
+              </div>
+              <div class="form-section-body">
+                <div class="amenities-grid">
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">📶</span> WiFi / Internet</label>
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">🍽</span> Meals Included</label>
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">❄️</span> Air Conditioning</label>
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">📹</span> CCTV Security</label>
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">🚗</span> Parking</label>
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">👕</span> Laundry</label>
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">🏋️</span> Gym Access</label>
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">⚡</span> Power Backup</label>
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">🚿</span> Geyser / Hot Water</label>
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">🛏</span> Furnished Room</label>
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">🧹</span> Daily Cleaning</label>
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">🚰</span> RO / Purified Water</label>
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">📺</span> TV / Common Room</label>
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">🔒</span> 24hr Warden</label>
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">🛁</span> Attached Bathroom</label>
+                  <label class="amen-check" onclick="toggleAmen(this)"><input type="checkbox"><span class="amen-icon">📚</span> Study Room</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 5: DESCRIPTION & RULES -->
+            <div class="form-section">
+              <div class="form-section-header">
+                <div class="section-num">5</div>
+                <div>
+                  <h3>Description & Rules</h3>
+                  <p>Describe your property and mention any rules</p>
+                </div>
+              </div>
+              <div class="form-section-body">
+                <div class="form-grid cols-1">
+                  <div class="form-field">
+                    <label>Property Description <span class="field-required">*</span></label>
+                    <textarea class="form-textarea" rows="5" placeholder="Describe your property in detail — location advantages, nearby facilities, room condition, community vibe, etc. Good descriptions get 2x more inquiries!" required style="min-height:120px"></textarea>
+                  </div>
+                  <div class="form-field">
+                    <label>House Rules</label>
+                    <textarea class="form-textarea" rows="3" placeholder="e.g. No smoking, Guests not allowed after 10pm, No pets, Timings: 6am–11pm..." style="min-height:90px"></textarea>
+                  </div>
+                </div>
+
+                <div class="form-grid" style="margin-top:18px">
+                  <div class="form-field">
+                    <label>Curfew Time (if any)</label>
+                    <select class="form-select">
+                      <option value="">No curfew</option>
+                      <option>9:00 PM</option>
+                      <option>10:00 PM</option>
+                      <option>10:30 PM</option>
+                      <option>11:00 PM</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label>Visitor Policy</label>
+                    <select class="form-select">
+                      <option>No visitors allowed</option>
+                      <option>Visitors allowed in common area</option>
+                      <option>Same gender visitors only</option>
+                      <option>Visitors allowed any time</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 6: CONTACT -->
+            <div class="form-section">
+              <div class="form-section-header">
+                <div class="section-num">6</div>
+                <div>
+                  <h3>Contact Details</h3>
+                  <p>How students can reach you</p>
+                </div>
+              </div>
+              <div class="form-section-body">
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label>Contact Name <span class="field-required">*</span></label>
+                    <input type="text" class="form-input" value="Ramesh Gupta" required>
+                  </div>
+                  <div class="form-field">
+                    <label>Phone Number <span class="field-required">*</span></label>
+                    <div class="input-prefix">
+                      <span class="prefix-label">+91</span>
+                      <input type="tel" placeholder="9876543210" maxlength="10" required>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label>WhatsApp Number</label>
+                    <div class="input-prefix">
+                      <span class="prefix-label">+91</span>
+                      <input type="tel" placeholder="Same as above">
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label>Email (optional)</label>
+                    <input type="email" class="form-input" placeholder="your@email.com">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /form-sections -->
+
+          <!-- SUBMIT BAR -->
+          <div class="form-submit-bar">
+            <button type="button" class="btn-save-draft" onclick="showToast('Draft saved! ✅','success')">
+              <i class="fas fa-save"></i> Save Draft
+            </button>
+            <button type="submit" class="btn-publish">
+              <i class="fas fa-rocket"></i> Publish Property
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+    <!-- ══ INQUIRIES PANEL ══ -->
+    <div class="dash-panel" id="panel-inquiries">
+      <div class="panel-header">
+        <div><h1>Student Inquiries</h1><p>5 new inquiries waiting for your response</p></div>
+      </div>
+      <div class="inquiries-body">
+
+        <div class="inquiry-card">
+          <div class="inquiry-header">
+            <div class="inq-avatar">PS</div>
+            <div class="inq-info"><strong>Priya Sharma</strong><span>BBAU Student • 2nd Year BCA</span></div>
+            <span class="inq-prop">Furnished PG for Boys</span>
+            <span class="inq-time">2 hrs ago</span>
+          </div>
+          <div class="inquiry-body">
+            <div class="inq-msg">Hi! I'm interested in your PG near BBAU. Is it still available? Can we schedule a visit this weekend? My budget is around ₹7,000–8,000/month.</div>
+            <div class="inq-actions">
+              <button class="btn-wa-small" onclick="showToast('Opening WhatsApp…','success')"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+              <button class="btn-call-small" onclick="showToast('Calling student…','info')"><i class="fas fa-phone"></i> Call</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="inquiry-card">
+          <div class="inquiry-header">
+            <div class="inq-avatar">RV</div>
+            <div class="inq-info"><strong>Rahul Verma</strong><span>AKTU Student • 3rd Year B.Tech</span></div>
+            <span class="inq-prop">Studio Apartment</span>
+            <span class="inq-time">5 hrs ago</span>
+          </div>
+          <div class="inquiry-body">
+            <div class="inq-msg">Hello sir, kya aapke studio mein power backup hai? Main akele rehta hoon aur regular bijli jaati hai. Please bata dijiye, main aaj hi dekhne aa sakta hoon.</div>
+            <div class="inq-actions">
+              <button class="btn-wa-small" onclick="showToast('Opening WhatsApp…','success')"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+              <button class="btn-call-small" onclick="showToast('Calling student…','info')"><i class="fas fa-phone"></i> Call</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="inquiry-card">
+          <div class="inquiry-header">
+            <div class="inq-avatar">AK</div>
+            <div class="inq-info"><strong>Ananya Kapoor</strong><span>LU Student • 1st Year MA</span></div>
+            <span class="inq-prop">Furnished PG for Boys</span>
+            <span class="inq-time">1 day ago</span>
+          </div>
+          <div class="inquiry-body">
+            <div class="inq-msg">Sir, I saw your listing. Is there a girls version available? I need a single room with attached bathroom, meals, and WiFi. My college starts June 1st.</div>
+            <div class="inq-actions">
+              <button class="btn-wa-small" onclick="showToast('Opening WhatsApp…','success')"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+              <button class="btn-call-small" onclick="showToast('Calling student…','info')"><i class="fas fa-phone"></i> Call</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="inquiry-card">
+          <div class="inquiry-header">
+            <div class="inq-avatar">MK</div>
+            <div class="inq-info"><strong>Mohit Kumar</strong><span>Amity Student • MBA 1st Sem</span></div>
+            <span class="inq-prop">Studio Apartment</span>
+            <span class="inq-time">2 days ago</span>
+          </div>
+          <div class="inquiry-body">
+            <div class="inq-msg">I'm looking for a furnished room for 11 months. Can you give a small discount for long-term stay? Also, is cooking allowed in the room?</div>
+            <div class="inq-actions">
+              <button class="btn-wa-small" onclick="showToast('Opening WhatsApp…','success')"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+              <button class="btn-call-small" onclick="showToast('Calling student…','info')"><i class="fas fa-phone"></i> Call</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="inquiry-card">
+          <div class="inquiry-header">
+            <div class="inq-avatar">SS</div>
+            <div class="inq-info"><strong>Sneha Singh</strong><span>LU Student • B.Com Final Year</span></div>
+            <span class="inq-prop">Budget PG Room</span>
+            <span class="inq-time">3 days ago</span>
+          </div>
+          <div class="inquiry-body">
+            <div class="inq-msg">Namaste, budget PG ki rent negotiable hai kya? Meri exams hain June tak, uske baad main permanent le lungi. Please reply karein jaldi.</div>
+            <div class="inq-actions">
+              <button class="btn-wa-small" onclick="showToast('Opening WhatsApp…','success')"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+              <button class="btn-call-small" onclick="showToast('Calling student…','info')"><i class="fas fa-phone"></i> Call</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ PROFILE PANEL ══ -->
+    <div class="dash-panel" id="panel-profile">
+      <div class="panel-header">
+        <div><h1>My Profile</h1><p>Manage your landlord profile and KYC details</p></div>
+      </div>
+      <div class="profile-body">
+        <div class="profile-grid">
+          <div class="profile-card">
+            <div class="profile-card-inner">
+              <div class="prof-avatar">RG</div>
+              <div class="prof-name">Ramesh Gupta</div>
+              <div class="prof-role">Property Owner · Lucknow</div>
+              <div class="prof-kyc"><i class="fas fa-shield-check"></i> KYC Verified</div>
+              <div class="prof-stats">
+                <div class="ps-item"><strong>3</strong><span>Properties</span></div>
+                <div class="ps-item"><strong>248</strong><span>Views</span></div>
+                <div class="ps-item"><strong>5</strong><span>Inquiries</span></div>
+                <div class="ps-item"><strong>4.7 ★</strong><span>Rating</span></div>
+              </div>
+              <button class="btn-edit-prof" onclick="showToast('Edit profile coming soon','info')"><i class="fas fa-camera"></i> Change Photo</button>
+            </div>
+          </div>
+
+          <div class="profile-form-card">
+            <div class="pfc-header">Personal & Business Information</div>
+            <div class="pfc-body">
+              <div class="form-grid">
+                <div class="form-field"><label>Full Name</label><input type="text" class="form-input" value="Ramesh Gupta"></div>
+                <div class="form-field"><label>Mobile Number</label><input type="tel" class="form-input" value="9876543210"></div>
+                <div class="form-field"><label>Email Address</label><input type="email" class="form-input" value="ramesh@email.com"></div>
+                <div class="form-field"><label>City</label><input type="text" class="form-input" value="Lucknow"></div>
+                <div class="form-field form-full"><label>Business Address</label><input type="text" class="form-input" value="12-A, Gomti Nagar, Lucknow - 226010"></div>
+                <div class="form-field"><label>Aadhaar Number (KYC)</label><input type="text" class="form-input" value="XXXX-XXXX-4321" readonly style="color:var(--text-muted)"></div>
+                <div class="form-field"><label>PAN Number (KYC)</label><input type="text" class="form-input" value="ABCDE1234F" readonly style="color:var(--text-muted)"></div>
+              </div>
+              <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border);display:flex;gap:12px;justify-content:flex-end">
+                <button class="btn-save-draft" style="padding:10px 22px;border-radius:9px;font-size:13px;font-weight:600;border:1.5px solid var(--border);background:white;color:var(--text-secondary);cursor:pointer">Cancel</button>
+                <button class="btn-publish" style="padding:10px 22px;border-radius:9px;font-size:14px" onclick="showToast('Profile updated successfully! ✅','success')"><i class="fas fa-save"></i> Save Changes</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="success-overlay hidden" id="successModal">
+  <div class="success-box">
+    <div class="success-icon">🎉</div>
+    <h2>Property Published!</h2>
+    <p>Your property has been submitted for review. It will go live within <strong>2-4 hours</strong> after our team verifies the details.</p>
+    <div class="success-actions">
+      <button class="btn-save-draft" style="padding:11px 22px;border-radius:10px;font-size:13px;border:1.5px solid var(--border);background:white;color:var(--text-secondary);cursor:pointer" onclick="closeSuccess()">Add Another</button>
+      <button class="btn-publish" onclick="closeSuccess();showPanel('properties')"><i class="fas fa-building"></i> View My Properties</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+<script>
+// ── PANEL NAVIGATION ──
+function showPanel(id) {
+  document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.snav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id)?.classList.add('active');
+  const map = { overview:'Overview','add-property':'Add Property', properties:'My Properties', inquiries:'Inquiries', profile:'My Profile' };
+  document.querySelectorAll('.snav-item').forEach(b => {
+    if (b.textContent.trim().startsWith(map[id] || '')) b.classList.add('active');
+  });
+  // Scroll to top of main
+  document.querySelector('.dash-main')?.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── AMENITY TOGGLE ──
+function toggleAmen(label) {
+  label.classList.toggle('checked');
+}
+
+// ── PHOTO UPLOAD ──
+let uploadedPhotos = [];
+
+function handlePhotoUpload(files) {
+  const validFiles = [...files].filter(f => f.type.startsWith('image/'));
+  if (validFiles.length === 0) { showToast('Please select image files only', 'error'); return; }
+
+  validFiles.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      uploadedPhotos.push({ src: e.target.result, name: file.name });
+      renderPreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+  showToast(`${validFiles.length} photo${validFiles.length > 1 ? 's' : ''} uploaded! 📸`, 'success');
+}
+
+function handleDrop(event) {
+  event.preventDefault();
+  document.getElementById('upload-area').classList.remove('dragover');
+  handlePhotoUpload(event.dataTransfer.files);
+}
+
+function renderPreviews() {
+  const container = document.getElementById('photo-previews');
+  if (uploadedPhotos.length === 0) { container.style.display = 'none'; return; }
+  container.style.display = 'grid';
+
+  const labels = ['Main Photo', 'Room View', 'Bathroom', 'Common Area', 'Building', 'Extra'];
+  container.innerHTML = uploadedPhotos.map((p, i) => `
+    <div class="preview-item">
+      <img src="${p.src}" alt="Photo ${i+1}">
+      <div class="preview-label">${labels[i] || 'Photo ' + (i+1)}</div>
+      <button type="button" class="preview-del" onclick="removePhoto(${i})">✕</button>
+    </div>
+  `).join('') + (uploadedPhotos.length < 6 ? `
+    <div class="photo-add-more" onclick="document.getElementById('photo-input').click()">
+      <i class="fas fa-plus"></i>
+      <span>Add more</span>
+    </div>
+  ` : '');
+}
+
+function removePhoto(index) {
+  uploadedPhotos.splice(index, 1);
+  renderPreviews();
+  showToast('Photo removed', 'info');
+}
+
+// ── SUBMIT PROPERTY ──
+function submitProperty(event) {
+  event.preventDefault();
+  const btn = event.target.querySelector('.btn-publish');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Publishing...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    btn.innerHTML = '<i class="fas fa-rocket"></i> Publish Property';
+    btn.disabled = false;
+    document.getElementById('add-prop-form').reset();
+    uploadedPhotos = [];
+    renderPreviews();
+    document.querySelectorAll('.amen-check').forEach(a => a.classList.remove('checked'));
+    document.getElementById('successModal').classList.remove('hidden');
+  }, 2000);
+}
+
+function closeSuccess() {
+  document.getElementById('successModal').classList.add('hidden');
+}
+
+// ── NAVBAR SCROLL ──
+window.addEventListener('scroll', () => {
+  const n = document.getElementById('navbar');
+  if (n) n.classList.toggle('scrolled', window.scrollY > 20);
+});
+</script>
+</body>
+</html>

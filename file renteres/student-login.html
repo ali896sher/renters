@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Login — Renters</title>
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="auth-body">
+
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-logo"><span>🏠</span><span>Renters</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="search.html">Find Rooms</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn-ghost" onclick="goTo('index.html')">Back to Home</button>
+    </div>
+  </div>
+</nav>
+
+<main class="auth-main">
+
+  <!-- LEFT -->
+  <div class="auth-left student-left">
+    <div class="auth-left-content">
+      <div class="auth-left-badge"><i class="fas fa-graduation-cap"></i><span>Student Portal</span></div>
+      <h1>Welcome Back,<br><span>Scholar!</span></h1>
+      <p>Your perfect room is just one login away. Access thousands of verified PGs and hostels near your campus.</p>
+      <div class="auth-features">
+        <div class="auth-feature"><i class="fas fa-check-circle"></i><span>1,200+ verified listings with photos</span></div>
+        <div class="auth-feature"><i class="fas fa-check-circle"></i><span>Safe & affordable options</span></div>
+        <div class="auth-feature"><i class="fas fa-check-circle"></i><span>Direct landlord contact</span></div>
+        <div class="auth-feature"><i class="fas fa-check-circle"></i><span>Zero brokerage fees</span></div>
+      </div>
+      <!-- Preview of rooms -->
+      <div class="auth-room-preview">
+        <div class="arp-label">Popular right now:</div>
+        <div class="arp-cards">
+          <div class="arp-card">
+            <img src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=160&h=90&fit=crop" alt="Room">
+            <div class="arp-info"><strong>PG Boys</strong><span>₹7,500/mo</span></div>
+          </div>
+          <div class="arp-card">
+            <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=160&h=90&fit=crop" alt="Room">
+            <div class="arp-info"><strong>Girls PG</strong><span>₹9,000/mo</span></div>
+          </div>
+          <div class="arp-card">
+            <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=160&h=90&fit=crop" alt="Room">
+            <div class="arp-info"><strong>Studio</strong><span>₹11,000/mo</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="auth-testimonial">
+        <div class="testimonial-avatar">👩‍🎓</div>
+        <div>
+          <p class="testimonial-text">"Found my dream PG near BBAU in just 2 days!"</p>
+          <span class="testimonial-name">Priya Sharma, Lucknow</span>
+        </div>
+      </div>
+    </div>
+    <div class="auth-left-bg">
+      <div class="blob blob-auth-1"></div>
+      <div class="blob blob-auth-2"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="auth-right">
+    <div class="auth-form-container">
+      <div class="auth-form-header">
+        <h2>Student Login</h2>
+        <p>Don't have an account? <a href="#" onclick="showSignup()">Sign up free</a></p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-password" onclick="switchTab('password')"><i class="fas fa-lock"></i> Password</button>
+        <button class="auth-tab" id="tab-otp" onclick="switchTab('otp')"><i class="fas fa-mobile-alt"></i> OTP Login</button>
+      </div>
+
+      <!-- PASSWORD FORM -->
+      <form class="auth-form" id="form-password" onsubmit="handleStudentLogin(event)">
+        <div class="form-group">
+          <label>Email or Phone Number</label>
+          <div class="input-wrapper">
+            <i class="fas fa-envelope input-icon"></i>
+            <input type="text" id="student-email" placeholder="Enter email or phone" required autocomplete="username">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock input-icon"></i>
+            <input type="password" id="student-password" placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="toggle-password" onclick="togglePass('student-password',this)"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="remember-me"><span class="checkmark"></span>Remember me
+          </label>
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn-submit student-submit">
+          <span>Login & Find Rooms</span><i class="fas fa-search"></i>
+        </button>
+        <div class="divider"><span>or continue with</span></div>
+        <button type="button" class="btn-google" onclick="handleGoogleLogin()">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="20">
+          <span>Continue with Google</span>
+        </button>
+      </form>
+
+      <!-- OTP FORM -->
+      <form class="auth-form hidden" id="form-otp" onsubmit="handleOTPLogin(event)">
+        <div class="form-group">
+          <label>Mobile Number</label>
+          <div class="input-wrapper phone-input">
+            <span class="phone-code">+91</span>
+            <input type="tel" id="otp-phone" placeholder="Enter 10-digit mobile number" maxlength="10" pattern="[0-9]{10}" required>
+          </div>
+        </div>
+        <div class="form-group hidden" id="otp-field-group">
+          <label>Enter OTP <span style="color:var(--success);font-size:11px">(Demo: use any 6 digits)</span></label>
+          <div class="otp-inputs">
+            <input type="text" class="otp-digit" maxlength="1" oninput="otpNext(this)" onkeydown="otpBack(event,this)">
+            <input type="text" class="otp-digit" maxlength="1" oninput="otpNext(this)" onkeydown="otpBack(event,this)">
+            <input type="text" class="otp-digit" maxlength="1" oninput="otpNext(this)" onkeydown="otpBack(event,this)">
+            <input type="text" class="otp-digit" maxlength="1" oninput="otpNext(this)" onkeydown="otpBack(event,this)">
+            <input type="text" class="otp-digit" maxlength="1" oninput="otpNext(this)" onkeydown="otpBack(event,this)">
+            <input type="text" class="otp-digit" maxlength="1" oninput="otpNext(this)" onkeydown="otpBack(event,this)">
+          </div>
+          <p class="resend-otp">Didn't receive? <a href="#" onclick="resendOTP(event)">Resend in <span id="otp-timer">30s</span></a></p>
+        </div>
+        <button type="button" class="btn-submit student-submit" id="btn-send-otp" onclick="sendOTP()">
+          <span>Send OTP</span><i class="fas fa-paper-plane"></i>
+        </button>
+        <button type="submit" class="btn-submit student-submit hidden" id="btn-verify-otp">
+          <span>Verify & Find Rooms</span><i class="fas fa-search"></i>
+        </button>
+      </form>
+
+      <div class="switch-role">
+        <p>Are you a landlord? <a href="owner-login.html">Login as Owner <i class="fas fa-arrow-right"></i></a></p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal-overlay hidden" id="signupModal" onclick="closeIfOverlay(event,'signupModal')">
+  <div class="modal signup-modal">
+    <button class="modal-close" onclick="closeModal('signupModal')"><i class="fas fa-times"></i></button>
+    <div class="modal-header">
+      <h2>Create Student Account</h2>
+      <p>Join 12,000+ students on Renters</p>
+    </div>
+    <form onsubmit="handleSignup(event)">
+      <div class="form-group">
+        <label>Full Name</label>
+        <div class="input-wrapper"><i class="fas fa-user input-icon"></i><input type="text" placeholder="Your full name" required></div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <div class="input-wrapper"><i class="fas fa-envelope input-icon"></i><input type="email" placeholder="your@email.com" required></div>
+      </div>
+      <div class="form-group">
+        <label>Mobile Number</label>
+        <div class="input-wrapper phone-input"><span class="phone-code">+91</span><input type="tel" placeholder="10-digit number" maxlength="10" required></div>
+      </div>
+      <div class="form-group">
+        <label>College / University</label>
+        <div class="input-wrapper"><i class="fas fa-university input-icon"></i><input type="text" placeholder="e.g., BBAU Lucknow"></div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrapper"><i class="fas fa-lock input-icon"></i><input type="password" placeholder="Create strong password" required></div>
+      </div>
+      <button type="submit" class="btn-submit student-submit" style="margin-top:8px">
+        <span>Create Account & Find Rooms</span><i class="fas fa-arrow-right"></i>
+      </button>
+    </form>
+  </div>
+</div>
+
+<style>
+/* Room preview on login page */
+.auth-room-preview {
+  margin-bottom: 20px;
+}
+.arp-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+.arp-cards {
+  display: flex;
+  gap: 10px;
+}
+.arp-card {
+  flex: 1;
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.15);
+  backdrop-filter: blur(8px);
+}
+.arp-card img {
+  width: 100%;
+  height: 60px;
+  object-fit: cover;
+  display: block;
+  opacity: 0.85;
+}
+.arp-info {
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.arp-info strong {
+  font-size: 10px;
+  font-weight: 700;
+  color: white;
+}
+.arp-info span {
+  font-size: 9px;
+  color: rgba(255,255,255,0.6);
+}
+</style>
+
+<script src="app.js"></script>
+<script>
+// Override student login to redirect to search page
+function handleStudentLogin(event) {
+  event.preventDefault();
+  const email = document.getElementById('student-email')?.value?.trim();
+  const password = document.getElementById('student-password')?.value;
+  if (!email || !password) { showToast('Please fill in all fields', 'error'); return; }
+  const btn = event.target.querySelector('.btn-submit');
+  if (btn) { btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...'; btn.disabled = true; }
+  setTimeout(() => {
+    showToast('Login successful! Redirecting to Find Rooms... 🎓', 'success', 2000);
+    setTimeout(() => { window.location.href = 'search.html'; }, 1800);
+  }, 1400);
+}
+function handleOTPLogin(event) {
+  event.preventDefault();
+  const digits = [...document.querySelectorAll('.otp-digit')].map(i => i.value).join('');
+  if (digits.length !== 6) { showToast('Please enter the complete 6-digit OTP', 'error'); return; }
+  showToast('Verifying OTP...', 'info');
+  setTimeout(() => {
+    showToast('OTP verified! Redirecting... 🎓', 'success', 2000);
+    setTimeout(() => { window.location.href = 'search.html'; }, 1800);
+  }, 1000);
+}
+function handleSignup(event) {
+  event.preventDefault();
+  const btn = event.target.querySelector('.btn-submit');
+  if (btn) { btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account...'; btn.disabled = true; }
+  setTimeout(() => {
+    showToast('Account created! Welcome to Renters 🎉', 'success', 2000);
+    closeModal('signupModal');
+    setTimeout(() => { window.location.href = 'search.html'; }, 1800);
+  }, 1800);
+}
+</script>
+</body>
+</html>

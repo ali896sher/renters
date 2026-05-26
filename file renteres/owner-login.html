@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landlord Login — Renters</title>
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="auth-body">
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-logo"><span>🏠</span><span>Renters</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="search.html">Find Rooms</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn-ghost" onclick="goTo('index.html')">Back to Home</button>
+    </div>
+  </div>
+</nav>
+<main class="auth-main">
+  <div class="auth-left owner-left">
+    <div class="auth-left-content">
+      <div class="auth-left-badge owner-badge"><i class="fas fa-building"></i><span>Landlord Portal</span></div>
+      <h1>Grow Your<br><span>Rental Business</span></h1>
+      <p>Connect with thousands of verified students. List your property with photos and start earning today.</p>
+      <div class="kyc-banner">
+        <div class="kyc-icon"><i class="fas fa-shield-check"></i></div>
+        <div><strong>KYC Verified Platform</strong><p>All landlords verified for student safety</p></div>
+        <span class="kyc-badge">✓ Trusted</span>
+      </div>
+      <div class="auth-features">
+        <div class="auth-feature"><i class="fas fa-check-circle"></i><span>List properties with photos</span></div>
+        <div class="auth-feature"><i class="fas fa-check-circle"></i><span>Reach 12,000+ students</span></div>
+        <div class="auth-feature"><i class="fas fa-check-circle"></i><span>Manage inquiries easily</span></div>
+        <div class="auth-feature"><i class="fas fa-check-circle"></i><span>Zero commission model</span></div>
+      </div>
+      <div class="auth-testimonial">
+        <div class="testimonial-avatar">👨‍💼</div>
+        <div>
+          <p class="testimonial-text">"Got 3 tenants in a week after listing on Renters!"</p>
+          <span class="testimonial-name">Ramesh Gupta, Property Owner</span>
+        </div>
+      </div>
+    </div>
+    <div class="auth-left-bg owner-bg">
+      <div class="blob blob-owner-1"></div>
+      <div class="blob blob-owner-2"></div>
+    </div>
+  </div>
+  <div class="auth-right owner-right">
+    <div class="auth-form-container">
+      <div class="auth-form-header">
+        <h2>Landlord Login</h2>
+        <p>New landlord? <a href="#" onclick="showOwnerSignup()">Register your property</a></p>
+      </div>
+      <div class="auth-tabs owner-tabs">
+        <button class="auth-tab active" id="owner-tab-password" onclick="ownerSwitchTab('password')"><i class="fas fa-lock"></i> Password</button>
+        <button class="auth-tab" id="owner-tab-otp" onclick="ownerSwitchTab('otp')"><i class="fas fa-mobile-alt"></i> OTP Login</button>
+      </div>
+      <form class="auth-form" id="owner-form-password" onsubmit="handleOwnerLogin(event)">
+        <div class="form-group">
+          <label>Business Email / Phone</label>
+          <div class="input-wrapper"><i class="fas fa-briefcase input-icon"></i><input type="text" id="owner-email" placeholder="Business email or phone" required></div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock input-icon"></i>
+            <input type="password" id="owner-password" placeholder="Enter your password" required>
+            <button type="button" class="toggle-password" onclick="togglePass('owner-password',this)"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="checkbox-label"><input type="checkbox"><span class="checkmark"></span>Remember me</label>
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn-submit owner-submit"><span>Login as Landlord</span><i class="fas fa-arrow-right"></i></button>
+        <div class="divider"><span>or continue with</span></div>
+        <button type="button" class="btn-google" onclick="handleGoogleLogin()">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="20">
+          <span>Continue with Google</span>
+        </button>
+      </form>
+      <form class="auth-form hidden" id="owner-form-otp" onsubmit="handleOwnerOTPLogin(event)">
+        <div class="form-group">
+          <label>Registered Mobile Number</label>
+          <div class="input-wrapper phone-input"><span class="phone-code">+91</span><input type="tel" id="owner-otp-phone" placeholder="10-digit mobile number" maxlength="10" required></div>
+        </div>
+        <div class="form-group hidden" id="owner-otp-field-group">
+          <label>Enter OTP <span style="color:var(--success);font-size:11px">(Demo: any 6 digits)</span></label>
+          <div class="otp-inputs">
+            <input type="text" class="otp-digit" maxlength="1" oninput="otpNext(this)" onkeydown="otpBack(event,this)">
+            <input type="text" class="otp-digit" maxlength="1" oninput="otpNext(this)" onkeydown="otpBack(event,this)">
+            <input type="text" class="otp-digit" maxlength="1" oninput="otpNext(this)" onkeydown="otpBack(event,this)">
+            <input type="text" class="otp-digit" maxlength="1" oninput="otpNext(this)" onkeydown="otpBack(event,this)">
+            <input type="text" class="otp-digit" maxlength="1" oninput="otpNext(this)" onkeydown="otpBack(event,this)">
+            <input type="text" class="otp-digit" maxlength="1" oninput="otpNext(this)" onkeydown="otpBack(event,this)">
+          </div>
+          <p class="resend-otp">Didn't receive? <a href="#" onclick="resendOTP(event)">Resend in <span id="owner-otp-timer">30s</span></a></p>
+        </div>
+        <button type="button" class="btn-submit owner-submit" id="owner-btn-send-otp" onclick="ownerSendOTP()"><span>Send OTP</span><i class="fas fa-paper-plane"></i></button>
+        <button type="submit" class="btn-submit owner-submit hidden" id="owner-btn-verify-otp"><span>Verify & Login</span><i class="fas fa-check"></i></button>
+      </form>
+      <div class="switch-role">
+        <p>Are you a student? <a href="student-login.html">Login as Student <i class="fas fa-arrow-right"></i></a></p>
+      </div>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<div class="modal-overlay hidden" id="ownerSignupModal" onclick="closeIfOverlay(event,'ownerSignupModal')">
+  <div class="modal signup-modal">
+    <button class="modal-close" onclick="closeModal('ownerSignupModal')"><i class="fas fa-times"></i></button>
+    <div class="modal-header"><h2>Register as Landlord</h2><p>Start listing your property today</p></div>
+    <form onsubmit="handleOwnerSignup(event)">
+      <div class="form-group"><label>Full Name</label><div class="input-wrapper"><i class="fas fa-user input-icon"></i><input type="text" placeholder="Your full name" required></div></div>
+      <div class="form-group"><label>Business Email</label><div class="input-wrapper"><i class="fas fa-envelope input-icon"></i><input type="email" placeholder="business@email.com" required></div></div>
+      <div class="form-group"><label>Mobile Number</label><div class="input-wrapper phone-input"><span class="phone-code">+91</span><input type="tel" placeholder="10-digit number" maxlength="10" required></div></div>
+      <div class="form-group">
+        <label>Property Type</label>
+        <div class="input-wrapper">
+          <i class="fas fa-home input-icon"></i>
+          <select style="background:transparent;border:none;outline:none;width:100%;color:var(--text-primary);font-family:inherit;font-size:14px;padding-left:8px">
+            <option>PG / Paying Guest</option><option>Hostel</option><option>Flat / Apartment</option><option>Studio Room</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Aadhaar / PAN (KYC)</label><div class="input-wrapper"><i class="fas fa-id-card input-icon"></i><input type="text" placeholder="For verification purposes"></div></div>
+      <div class="form-group"><label>Password</label><div class="input-wrapper"><i class="fas fa-lock input-icon"></i><input type="password" placeholder="Create strong password" required></div></div>
+      <button type="submit" class="btn-submit owner-submit" style="margin-top:8px"><span>Register & Get KYC Badge</span><i class="fas fa-shield-check"></i></button>
+    </form>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+function handleOwnerLogin(event) {
+  event.preventDefault();
+  const email = document.getElementById('owner-email')?.value?.trim();
+  const pass = document.getElementById('owner-password')?.value;
+  if (!email || !pass) { showToast('Please fill in all fields', 'error'); return; }
+  const btn = event.target.querySelector('.btn-submit');
+  if (btn) { btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...'; btn.disabled = true; }
+  setTimeout(() => {
+    showToast('Welcome back, Ramesh! Redirecting to Dashboard... 🏢', 'success', 2000);
+    setTimeout(() => { window.location.href = 'landlord-dashboard.html'; }, 1800);
+  }, 1400);
+}
+function handleOwnerOTPLogin(event) {
+  event.preventDefault();
+  const digits = [...document.querySelectorAll('#owner-form-otp .otp-digit')].map(i => i.value).join('');
+  if (digits.length !== 6) { showToast('Please enter the complete 6-digit OTP', 'error'); return; }
+  showToast('OTP verified! Redirecting to Dashboard... 🏢', 'success', 2000);
+  setTimeout(() => { window.location.href = 'landlord-dashboard.html'; }, 1800);
+}
+function handleOwnerSignup(event) {
+  event.preventDefault();
+  const btn = event.target.querySelector('.btn-submit');
+  if (btn) { btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...'; btn.disabled = true; }
+  setTimeout(() => {
+    showToast('Registered! Redirecting to Dashboard 🎉', 'success', 2000);
+    closeModal('ownerSignupModal');
+    setTimeout(() => { window.location.href = 'landlord-dashboard.html'; }, 1800);
+  }, 1800);
+}
+</script>
+</body>
+</html>

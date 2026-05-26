@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Rooms — Renters</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="search.css">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="search-body">
+
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-logo"><span>🏠</span><span>Renters</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="search.html" class="active">Find Rooms</a></li>
+      <li><a href="index.html#listings">Listings</a></li>
+    </ul>
+    <div class="nav-actions" id="nav-user-area">
+      <div class="user-chip" id="user-chip">
+        <div class="user-avatar" id="user-avatar">RS</div>
+        <span id="user-name">Rahul Sharma</span>
+        <a href="student-login.html" class="logout-btn">Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- SEARCH HEADER -->
+<div class="search-header">
+  <div class="search-hero-bar">
+    <div class="search-input-big">
+      <i class="fas fa-search sh-icon"></i>
+      <input type="text" id="main-search" placeholder="Search by area, college, locality… e.g. Gomti Nagar, BBAU" oninput="applyFilters()">
+      <button class="sh-clear" onclick="document.getElementById('main-search').value='';applyFilters()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="search-quick-filters">
+      <button class="qf active" data-filter="all" onclick="setQuick(this,'all')">All Rooms</button>
+      <button class="qf" data-filter="pg" onclick="setQuick(this,'pg')">🏠 PG</button>
+      <button class="qf" data-filter="hostel" onclick="setQuick(this,'hostel')">🏢 Hostel</button>
+      <button class="qf" data-filter="studio" onclick="setQuick(this,'studio')">🛋 Studio</button>
+      <button class="qf" data-filter="girls" onclick="setQuick(this,'girls')">👩 Girls Only</button>
+      <button class="qf" data-filter="boys" onclick="setQuick(this,'boys')">👦 Boys Only</button>
+      <button class="qf" data-filter="ac" onclick="setQuick(this,'ac')">❄️ AC</button>
+      <button class="qf" data-filter="meals" onclick="setQuick(this,'meals')">🍽 Meals Included</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="search-layout">
+
+  <!-- SIDEBAR FILTERS -->
+  <aside class="filter-sidebar">
+    <div class="fs-header">
+      <h3><i class="fas fa-sliders-h"></i> Filters</h3>
+      <button onclick="resetFilters()">Reset all</button>
+    </div>
+
+    <div class="fs-section">
+      <h4>Budget (per month)</h4>
+      <div class="price-display">
+        <span>₹<span id="price-min-lbl">2,000</span></span>
+        <span>—</span>
+        <span>₹<span id="price-max-lbl">20,000</span></span>
+      </div>
+      <div class="dual-range">
+        <input type="range" id="price-min" min="2000" max="20000" value="2000" step="500" oninput="updatePriceRange()">
+        <input type="range" id="price-max" min="2000" max="20000" value="20000" step="500" oninput="updatePriceRange()">
+      </div>
+    </div>
+
+    <div class="fs-section">
+      <h4>Room Type</h4>
+      <label class="fs-check"><input type="checkbox" class="rtype" value="pg" onchange="applyFilters()"><span>PG / Paying Guest</span></label>
+      <label class="fs-check"><input type="checkbox" class="rtype" value="hostel" onchange="applyFilters()"><span>Hostel</span></label>
+      <label class="fs-check"><input type="checkbox" class="rtype" value="studio" onchange="applyFilters()"><span>Studio / Flat</span></label>
+      <label class="fs-check"><input type="checkbox" class="rtype" value="shared" onchange="applyFilters()"><span>Shared Room</span></label>
+    </div>
+
+    <div class="fs-section">
+      <h4>Gender</h4>
+      <label class="fs-radio"><input type="radio" name="gender" value="all" checked onchange="applyFilters()"><span>All</span></label>
+      <label class="fs-radio"><input type="radio" name="gender" value="boys" onchange="applyFilters()"><span>Boys Only</span></label>
+      <label class="fs-radio"><input type="radio" name="gender" value="girls" onchange="applyFilters()"><span>Girls Only</span></label>
+    </div>
+
+    <div class="fs-section">
+      <h4>Amenities</h4>
+      <label class="fs-check"><input type="checkbox" class="amen" value="wifi" onchange="applyFilters()"><span>📶 WiFi</span></label>
+      <label class="fs-check"><input type="checkbox" class="amen" value="meals" onchange="applyFilters()"><span>🍽 Meals Included</span></label>
+      <label class="fs-check"><input type="checkbox" class="amen" value="ac" onchange="applyFilters()"><span>❄️ Air Conditioning</span></label>
+      <label class="fs-check"><input type="checkbox" class="amen" value="cctv" onchange="applyFilters()"><span>📹 CCTV Security</span></label>
+      <label class="fs-check"><input type="checkbox" class="amen" value="parking" onchange="applyFilters()"><span>🚗 Parking</span></label>
+      <label class="fs-check"><input type="checkbox" class="amen" value="laundry" onchange="applyFilters()"><span>👕 Laundry</span></label>
+      <label class="fs-check"><input type="checkbox" class="amen" value="gym" onchange="applyFilters()"><span>🏋️ Gym</span></label>
+      <label class="fs-check"><input type="checkbox" class="amen" value="powerbackup" onchange="applyFilters()"><span>⚡ Power Backup</span></label>
+    </div>
+
+    <div class="fs-section">
+      <h4>Minimum Rating</h4>
+      <div class="rating-filter">
+        <button class="rf-btn active" onclick="setRating(0,this)">All</button>
+        <button class="rf-btn" onclick="setRating(3,this)">3+ ★</button>
+        <button class="rf-btn" onclick="setRating(4,this)">4+ ★</button>
+        <button class="rf-btn" onclick="setRating(4.5,this)">4.5+ ★</button>
+      </div>
+    </div>
+
+    <div class="fs-section">
+      <h4>Nearby Colleges</h4>
+      <label class="fs-check"><input type="checkbox" class="college" value="bbau" onchange="applyFilters()"><span>BBAU</span></label>
+      <label class="fs-check"><input type="checkbox" class="college" value="aktu" onchange="applyFilters()"><span>AKTU / UPTU</span></label>
+      <label class="fs-check"><input type="checkbox" class="college" value="lu" onchange="applyFilters()"><span>Lucknow University</span></label>
+      <label class="fs-check"><input type="checkbox" class="college" value="amity" onchange="applyFilters()"><span>Amity University</span></label>
+    </div>
+  </aside>
+
+  <!-- RESULTS -->
+  <main class="results-main">
+    <div class="results-toolbar">
+      <span id="result-count" class="result-count">Showing 10 rooms</span>
+      <div class="toolbar-right">
+        <div class="view-toggle">
+          <button class="vt-btn active" id="vt-grid" onclick="setView('grid',this)" title="Grid view"><i class="fas fa-th"></i></button>
+          <button class="vt-btn" id="vt-list" onclick="setView('list',this)" title="List view"><i class="fas fa-list"></i></button>
+        </div>
+        <select class="sort-select" onchange="applyFilters()">
+          <option value="relevant">Most Relevant</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+          <option value="newest">Newest First</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="rooms-grid" id="rooms-grid"></div>
+
+    <div class="no-results hidden" id="no-results">
+      <div class="no-results-icon">🔍</div>
+      <h3>No rooms found</h3>
+      <p>Try adjusting your filters or search in a different area</p>
+      <button onclick="resetFilters()" class="btn-primary" style="margin-top:16px;padding:10px 24px;border-radius:10px;font-size:14px">Reset Filters</button>
+    </div>
+  </main>
+</div>
+
+<!-- ROOM DETAIL MODAL -->
+<div class="modal-overlay hidden" id="roomModal" onclick="closeIfOverlay(event,'roomModal')">
+  <div class="room-modal">
+    <button class="modal-close" onclick="closeModal('roomModal')" style="position:sticky;top:12px;right:12px;float:right;z-index:10"><i class="fas fa-times"></i></button>
+    <div id="room-modal-content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+<script src="search.js"></script>
+</body>
+</html>
